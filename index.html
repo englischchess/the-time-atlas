@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EnglischChess</title>
+  <style>
+    :root {
+      --bg1: #f8f3e8;
+      --bg2: #e9f1f7;
+      --paper: rgba(255,255,255,0.88);
+      --ink: #2f3442;
+      --accent: #7b5ea7;
+      --accent2: #c08c42;
+      --accent3: #5c91b8;
+      --line: rgba(78, 64, 111, 0.15);
+      --shadow: 0 14px 35px rgba(59, 48, 80, 0.14);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 10%, rgba(192,140,66,0.18), transparent 28%),
+        radial-gradient(circle at 85% 15%, rgba(123,94,167,0.15), transparent 30%),
+        radial-gradient(circle at 80% 80%, rgba(92,145,184,0.16), transparent 26%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      min-height: 100vh;
+    }
+
+    .wrapper {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 40px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #7b5ea7, #5c91b8 60%, #c08c42);
+      position: relative;
+      box-shadow: var(--shadow);
+      flex: 0 0 auto;
+      overflow: hidden;
+    }
+
+    .brand-mark::before,
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      background: rgba(255,255,255,0.92);
+      border-radius: 999px;
+    }
+
+    .brand-mark::before {
+      width: 30px;
+      height: 30px;
+      left: 14px;
+      top: 16px;
+      border-radius: 16px 16px 18px 18px;
+      transform: rotate(-6deg);
+    }
+
+    .brand-mark::after {
+      width: 12px;
+      height: 12px;
+      left: 22px;
+      top: 9px;
+      box-shadow: 12px 0 0 rgba(255,255,255,0.92);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 42px);
+      letter-spacing: 0.02em;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 15px;
+      color: #5c6271;
+    }
+
+    .hero {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 32px;
+      padding: 34px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(123,94,167,0.10);
+      border: 1px solid rgba(123,94,167,0.14);
+      color: #5e4982;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .hero h2 {
+      margin: 0 0 14px;
+      font-size: clamp(34px, 6vw, 58px);
+      line-height: 1.05;
+    }
+
+    .hero p {
+      margin: 0 0 18px;
+      font-size: 18px;
+      line-height: 1.6;
+      color: #4e5564;
+    }
+
+    .actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 20px;
+      min-height: 48px;
+      border-radius: 14px;
+      text-decoration: none;
+      font-weight: 700;
+      border: 1px solid transparent;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #6b85c5);
+      color: white;
+      box-shadow: 0 10px 24px rgba(107,133,197,0.28);
+    }
+
+    .btn-secondary {
+      background: white;
+      color: var(--accent);
+      border-color: rgba(123,94,167,0.2);
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .scene-card {
+      position: relative;
+      min-height: 360px;
+      border-radius: 28px;
+      background: linear-gradient(180deg, #dce8f1 0%, #f8f0df 100%);
+      overflow: hidden;
+      border: 1px solid rgba(92,145,184,0.18);
+    }
+
+    .scene-sky {
+      position: absolute;
+      inset: 0 0 38% 0;
+      background: linear-gradient(180deg, #a2c8ea 0%, #cce1f2 48%, #eef4f8 100%);
+    }
+
+    .sun {
+      position: absolute;
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      right: 26px;
+      top: 22px;
+      background: radial-gradient(circle at 35% 35%, #fff6c9, #f0cc6a 70%);
+      box-shadow: 0 0 0 12px rgba(240,204,106,0.15);
+    }
+
+    .cloud, .cloud::before, .cloud::after {
+      background: rgba(255,255,255,0.92);
+      position: absolute;
+      border-radius: 999px;
+      content: "";
+    }
+
+    .cloud { width: 96px; height: 30px; top: 44px; left: 28px; }
+    .cloud::before { width: 36px; height: 36px; left: 10px; top: -14px; }
+    .cloud::after { width: 42px; height: 42px; right: 10px; top: -18px; }
+    .cloud.two { left: auto; right: 120px; top: 92px; width: 82px; height: 26px; }
+
+    .path {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 0;
+      width: 74%;
+      height: 72%;
+      background: linear-gradient(180deg, #f5e6bf 0%, #ead090 100%);
+      clip-path: polygon(47% 0, 59% 10%, 54% 19%, 66% 30%, 57% 42%, 69% 55%, 56% 69%, 64% 82%, 54% 100%, 46% 100%, 34% 84%, 43% 69%, 31% 55%, 43% 42%, 34% 30%, 46% 19%, 41% 10%);
+      opacity: 0.95;
+    }
+
+    .land {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 40%;
+      background: linear-gradient(180deg, #8bc477 0%, #6ea65d 100%);
+      border-top-left-radius: 36% 24%;
+      border-top-right-radius: 36% 24%;
+    }
+
+    .label {
+      position: absolute;
+      padding: 8px 12px;
+      background: rgba(255,255,255,0.92);
+      border: 1px solid rgba(47,52,66,0.08);
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 22px rgba(44,52,66,0.08);
+    }
+
+    .castle, .lab, .tower, .bridge, .portal {
+      position: absolute;
+    }
+
+    .castle { left: 56px; bottom: 110px; width: 110px; height: 110px; }
+    .castle .body {
+      position: absolute; left: 18px; right: 18px; bottom: 0; height: 52px; background: #c9b7df; border-radius: 10px 10px 0 0;
+      border: 2px solid rgba(93,71,132,0.25);
+    }
+    .castle .tower1, .castle .tower2 {
+      position: absolute; width: 24px; height: 64px; background: #d6c4ea; bottom: 32px; border: 2px solid rgba(93,71,132,0.25);
+    }
+    .castle .tower1 { left: 10px; }
+    .castle .tower2 { right: 10px; }
+    .castle .mid { position: absolute; left: 42px; width: 26px; height: 82px; background: #e4d6f3; bottom: 30px; border: 2px solid rgba(93,71,132,0.25); }
+    .castle .roof1, .castle .roof2, .castle .roof3 {
+      position: absolute; width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-bottom: 18px solid #8b6ab5;
+    }
+    .castle .roof1 { left: 7px; bottom: 95px; }
+    .castle .roof2 { right: 7px; bottom: 95px; }
+    .castle .roof3 { left: 40px; bottom: 108px; }
+
+    .lab { right: 48px; bottom: 122px; width: 120px; height: 96px; }
+    .lab .base {
+      position: absolute; inset: 36px 0 0 0; background: #9ed0e8; border-radius: 18px 18px 8px 8px; border: 2px solid rgba(58,99,122,0.25);
+    }
+    .lab .roof { position: absolute; left: 14px; right: 14px; top: 20px; height: 24px; background: #77acc9; border-radius: 10px 10px 0 0; }
+    .lab .tube1, .lab .tube2 {
+      position: absolute; bottom: 56px; width: 18px; background: #dff4fb; border: 2px solid rgba(58,99,122,0.25); border-bottom: none;
+    }
+    .lab .tube1 { left: 20px; height: 44px; }
+    .lab .tube2 { left: 50px; height: 58px; }
+    .lab .dome { position: absolute; right: 12px; top: 0; width: 34px; height: 34px; background: #dff4fb; border: 2px solid rgba(58,99,122,0.25); border-radius: 50%; }
+
+    .tower { left: 50%; transform: translateX(-50%); bottom: 76px; width: 60px; height: 152px; }
+    .tower .base { position: absolute; bottom: 0; left: 10px; right: 10px; height: 102px; background: #e5c38b; border: 2px solid rgba(115,83,34,0.24); }
+    .tower .clock { position: absolute; left: 14px; right: 14px; top: 42px; height: 32px; width: 32px; margin: 0 auto; border-radius: 50%; background: #fff8e7; border: 3px solid #8a6840; }
+    .tower .roof { position: absolute; left: 6px; right: 6px; top: 0; height: 32px; background: #ad7e40; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+
+    .bridge { left: 180px; bottom: 66px; width: 130px; height: 58px; }
+    .bridge::before { content: ""; position: absolute; left: 0; right: 0; bottom: 18px; height: 22px; background: #9a6e45; border-radius: 22px 22px 10px 10px; }
+    .bridge::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 24px; height: 12px; border-top: 3px solid #7b5532; border-radius: 12px 12px 0 0; }
+
+    .portal {
+      right: 182px; bottom: 74px; width: 70px; height: 96px;
+    }
+    .portal::before {
+      content: ""; position: absolute; inset: 0; border-radius: 50% 50% 48% 48% / 60% 60% 40% 40%;
+      background: radial-gradient(circle at 50% 40%, #f6eeff 0%, #c6a3f8 45%, #7851b3 100%);
+      border: 4px solid rgba(255,255,255,0.85);
+      box-shadow: 0 0 0 8px rgba(120,81,179,0.14);
+    }
+
+    .label.history { left: 26px; bottom: 226px; }
+    .label.science { right: 24px; bottom: 220px; }
+    .label.tobe { left: 50%; transform: translateX(-50%); bottom: 238px; }
+    .label.pronouns { left: 164px; bottom: 136px; }
+    .label.final { right: 150px; bottom: 146px; }
+
+    .section {
+      margin-top: 28px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .section h3 {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 34px);
+    }
+
+    .section p.lead {
+      margin: 8px 0 0;
+      color: #586070;
+      line-height: 1.6;
+    }
+
+    .materials {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: white;
+      border: 1px solid rgba(47,52,66,0.08);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 12px 26px rgba(44,52,66,0.08);
+    }
+
+    .card-art {
+      height: 180px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-art.lesson {
+      background: linear-gradient(180deg, #e6eef7 0%, #f8edd7 100%);
+    }
+
+    .card-art.game {
+      background: linear-gradient(180deg, #f3e8ff 0%, #e2f1ea 100%);
+    }
+
+    .mini-road {
+      position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+      width: 56%; height: 88%; background: linear-gradient(180deg, #efd8a2, #dfbb72);
+      clip-path: polygon(45% 0, 60% 18%, 50% 30%, 66% 46%, 48% 62%, 58% 76%, 52% 100%, 40% 100%, 34% 80%, 44% 64%, 30% 46%, 44% 30%, 36% 18%);
+    }
+
+    .mini-badge {
+      position: absolute; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 18px;
+      background: rgba(255,255,255,0.86); border: 1px solid rgba(47,52,66,0.08); font-size: 12px; font-weight: 700;
+      text-align: center; padding: 8px; color: #4a5160;
+    }
+    .mini-badge.a { left: 18px; top: 18px; }
+    .mini-badge.b { right: 20px; top: 22px; }
+    .mini-badge.c { left: 44%; bottom: 18px; transform: translateX(-50%); }
+
+    .card-body { padding: 20px; }
+    .card-body h4 { margin: 0 0 8px; font-size: 24px; }
+    .card-body p { margin: 0 0 16px; line-height: 1.6; color: #596172; }
+
+    .pill-row {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;
+    }
+    .pill {
+      display: inline-flex; align-items: center; padding: 7px 10px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      background: rgba(123,94,167,0.08); color: #5c4784; border: 1px solid rgba(123,94,167,0.12);
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .mini-card {
+      background: white;
+      border-radius: 18px;
+      border: 1px solid rgba(47,52,66,0.08);
+      padding: 18px;
+      box-shadow: 0 10px 24px rgba(44,52,66,0.06);
+    }
+
+    .mini-card h5 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+
+    .mini-card p {
+      margin: 0;
+      color: #5a6170;
+      line-height: 1.6;
+    }
+
+    .footer {
+      margin-top: 26px;
+      text-align: center;
+      color: #647080;
+      font-size: 14px;
+      padding: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .materials, .about-grid { grid-template-columns: 1fr; }
+      .scene-card { min-height: 300px; }
+    }
+
+    @media (max-width: 640px) {
+      .wrapper { width: min(100% - 18px, 1120px); padding-top: 18px; }
+      .hero, .section { padding: 20px; }
+      .brand h1 { font-size: 30px; }
+      .hero p { font-size: 16px; }
+      .actions { flex-direction: column; }
+      .btn { width: 100%; }
+      .scene-card { min-height: 260px; }
+      .castle { left: 18px; bottom: 84px; transform: scale(0.8); transform-origin: bottom left; }
+      .lab { right: 18px; bottom: 94px; transform: scale(0.8); transform-origin: bottom right; }
+      .bridge { left: 90px; bottom: 52px; transform: scale(0.85); transform-origin: bottom left; }
+      .portal { right: 90px; bottom: 56px; transform: scale(0.84); transform-origin: bottom right; }
+      .tower { bottom: 62px; transform: translateX(-50%) scale(0.86); }
+      .label { font-size: 11px; padding: 6px 8px; }
+      .label.history { left: 8px; bottom: 188px; }
+      .label.science { right: 10px; bottom: 180px; }
+      .label.tobe { bottom: 196px; }
+      .label.pronouns { left: 78px; bottom: 108px; }
+      .label.final { right: 74px; bottom: 114px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div>
+          <h1>EnglischChess</h1>
+          <p>Interactive English lessons and educational games</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Author's English materials for children</div>
+        <h2>Learn English through stories, maps and games</h2>
+        <p>
+          Welcome to <strong>EnglischChess</strong> — a small world of interactive English lessons.
+          Here you can open a bright lesson, play a grammar game and travel through the Time Atlas.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="Time_Atlas_Lesson.html">Open the lesson</a>
+          <a class="btn btn-secondary" href="Time_Atlas_Crystal_Quest.html">Open the game</a>
+        </div>
+      </div>
+
+      <div class="scene-card" aria-hidden="true">
+        <div class="scene-sky"></div>
+        <div class="sun"></div>
+        <div class="cloud"></div>
+        <div class="cloud two"></div>
+        <div class="land"></div>
+        <div class="path"></div>
+
+        <div class="castle">
+          <div class="body"></div>
+          <div class="tower1"></div>
+          <div class="tower2"></div>
+          <div class="mid"></div>
+          <div class="roof1"></div>
+          <div class="roof2"></div>
+          <div class="roof3"></div>
+        </div>
+
+        <div class="lab">
+          <div class="base"></div>
+          <div class="roof"></div>
+          <div class="tube1"></div>
+          <div class="tube2"></div>
+          <div class="dome"></div>
+        </div>
+
+        <div class="tower">
+          <div class="roof"></div>
+          <div class="base"></div>
+          <div class="clock"></div>
+        </div>
+
+        <div class="bridge"></div>
+        <div class="portal"></div>
+
+        <div class="label history">History Castle</div>
+        <div class="label science">Science Lab</div>
+        <div class="label tobe">To Be Tower</div>
+        <div class="label pronouns">Pronoun Bridge</div>
+        <div class="label final">Final Portal</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h3>Time Atlas Collection</h3>
+          <p class="lead">Start with the interactive lesson, then move on to the board game and practise the same grammar in a playful way.</p>
+        </div>
+      </div>
+
+      <div class="materials">
+        <article class="card">
+          <div class="card-art lesson">
+            <div class="mini-road"></div>
+            <div class="mini-badge a">History</div>
+            <div class="mini-badge b">Science</div>
+            <div class="mini-badge c">To be</div>
+          </div>
+          <div class="card-body">
+            <h4>The Time Atlas Lesson</h4>
+            <div class="pill-row">
+              <span class="pill">3rd grade</span>
+              <span class="pill">Interactive tasks</span>
+              <span class="pill">Grammar revision</span>
+            </div>
+            <p>
+              An illustrated lesson with a time map, vocabulary revision, the verb <em>to be</em>, personal pronouns and possessive pronouns.
+            </p>
+            <a class="btn btn-primary" href="Time_Atlas_Lesson.html">Go to the lesson</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-art game">
+            <div class="mini-road"></div>
+            <div class="mini-badge a">Quest</div>
+            <div class="mini-badge b">Crystals</div>
+            <div class="mini-badge c">Final</div>
+          </div>
+          <div class="card-body">
+            <h4>Crystal Quest Game</h4>
+            <div class="pill-row">
+              <span class="pill">1–2 players</span>
+              <span class="pill">Board game</span>
+              <span class="pill">Practice</span>
+            </div>
+            <p>
+              A board game with different routes, tasks and crystals of knowledge. Reach the finish line and collect all categories to win.
+            </p>
+            <a class="btn btn-primary" href="Time_Atlas_Crystal_Quest.html">Go to the game</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h3>About the project</h3>
+          <p class="lead">This site is a small collection of educational materials created for learning English in a child-friendly and game-like format.</p>
+        </div>
+      </div>
+      <div class="about-grid">
+        <div class="mini-card">
+          <h5>Interactive learning</h5>
+          <p>Children do not just read rules. They choose locations, complete tasks and move through the lesson step by step.</p>
+        </div>
+        <div class="mini-card">
+          <h5>Unified design</h5>
+          <p>The lesson and the game are made in one style, so they feel like parts of one educational adventure.</p>
+        </div>
+        <div class="mini-card">
+          <h5>More materials later</h5>
+          <p>This page can gradually grow into a personal teaching website with new lessons, games and worksheets.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">
+      © EnglischChess · Educational materials for English lessons
+    </div>
+  </div>
+</body>
+</html>
